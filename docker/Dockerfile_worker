@@ -1,0 +1,85 @@
+################################################################################
+# DOCKERFILE - Python Worker Service
+# Whisper Speech-to-Text Processing
+# 
+# Features:
+# - Python 3.10+
+# - OpenAI Whisper
+# - FFmpeg for audio extraction
+# - PyTorch (CPU)
+# - Redis client
+#
+# Build context: ./docker (from docker-compose)
+################################################################################
+
+FROM python:3.10-slim-bookworm
+
+LABEL maintainer="DevOps Team"
+LABEL description="Python Worker for Speech-to-Text Transcription"
+
+# Prevent Python from writing pyc files and buffering stdout/stderr
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # FFmpeg for audio/video processing
+    ffmpeg \
+    # Build tools
+    build-essential \
+    gcc \
+    g++ \
+    # Git for pip packages
+    git \
+    # Audio processing
+    libsndfile1 \
+    # SSL certificates
+    ca-certificates \
+    # Utilities
+    curl \
+    wget \
+    # Netcat for healthcheck
+    netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user for security
+RUN useradd --create-home --shell /bin/bash worker \
+    && mkdir -p /tmp/transcription \
+    && chown -R worker:worker /app /tmp/transcription
+
+# Copy and install Python dependencies first (for better caching)
+COPY requirements_worker.txt /app/
+
+# Install PyTorch CPU version first (to avoid GPU dependencies)
+# Using version 2.5.1 which is compatible with openai-whisper
+RUN pip install --no-cache-dir \
+    torch==2.5.1 \
+    torchaudio==2.5.1 \
+    --index-url https://download.pytorch.org/whl/cpu
+
+# Install remaining dependencies
+RUN pip install --no-cache-dir -r requirements_worker.txt
+
+# Copy healthcheck script to /usr/local/bin (won't be overwritten by volume mount)
+COPY healthcheck.py /usr/local/bin/
+RUN chmod +x /usr/local/bin/healthcheck.py
+
+# Copy entrypoint script to /usr/local/bin
+COPY entrypoint_worker.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint_worker.sh
+
+# Note: Worker application code is mounted via volume in docker-compose
+# This allows for easier development and updates without rebuilding
+
+# Set ownership
+RUN chown -R worker:worker /app
+
+# Switch to non-root user
+USER worker
+
+ENTRYPOINT ["/usr/local/bin/entrypoint_worker.sh"]
+
+CMD ["python", "main.py"]

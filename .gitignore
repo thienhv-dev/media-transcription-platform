@@ -1,0 +1,195 @@
+################################################################################
+# MEDIA TRANSCRIPTION PLATFORM - .gitignore
+################################################################################
+
+#===============================================================================
+# DOCKER
+#===============================================================================
+# Docker volumes data (được mount từ docker-compose)
+docker/postgresql/
+docker/logs/
+docker/mysql/
+
+#===============================================================================
+# LARAVEL / PHP (api/)
+#===============================================================================
+api/vendor/
+api/node_modules/
+api/.env
+api/.env.backup
+api/.env.production
+api/.phpunit.result.cache
+api/Homestead.json
+api/Homestead.yaml
+api/auth.json
+api/npm-debug.log
+api/yarn-error.log
+
+# Laravel storage (giữ cấu trúc thư mục, bỏ nội dung)
+api/storage/*.key
+api/storage/logs/*
+!api/storage/logs/.gitkeep
+api/storage/framework/cache/data/*
+!api/storage/framework/cache/data/.gitkeep
+api/storage/framework/sessions/*
+!api/storage/framework/sessions/.gitkeep
+api/storage/framework/testing/*
+!api/storage/framework/testing/.gitkeep
+api/storage/framework/views/*
+!api/storage/framework/views/.gitkeep
+api/storage/app/public/*
+!api/storage/app/public/.gitkeep
+
+# Laravel compiled
+api/bootstrap/cache/*
+!api/bootstrap/cache/.gitkeep
+api/public/hot
+api/public/storage
+api/public/build/
+
+# Composer
+api/composer.phar
+
+#===============================================================================
+# PYTHON (worker/)
+#===============================================================================
+worker/__pycache__/
+worker/*.py[cod]
+worker/*$py.class
+worker/*.so
+worker/.Python
+worker/build/
+worker/develop-eggs/
+worker/dist/
+worker/downloads/
+worker/eggs/
+worker/.eggs/
+worker/lib/
+worker/lib64/
+worker/parts/
+worker/sdist/
+worker/var/
+worker/wheels/
+worker/*.egg-info/
+worker/.installed.cfg
+worker/*.egg
+
+# Virtual environments
+worker/venv/
+worker/ENV/
+worker/env/
+worker/.venv/
+
+# Whisper models (có thể tải lại)
+worker/models/
+worker/*.pt
+
+# Temp files
+worker/tmp/
+worker/temp/
+
+#===============================================================================
+# MINIO / STORAGE
+#===============================================================================
+storage/minio/
+minio-data/
+
+#===============================================================================
+# IDE & EDITORS
+#===============================================================================
+# JetBrains (PhpStorm, PyCharm)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+#===============================================================================
+# OS FILES
+#===============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+
+#===============================================================================
+# LOGS & DEBUG
+#===============================================================================
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+#===============================================================================
+# ENVIRONMENT & SECRETS
+#===============================================================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+secrets/
+
+#===============================================================================
+# MISC
+#===============================================================================
+# Archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Media files (có thể lớn)
+*.mp4
+*.mp3
+*.wav
+*.avi
+*.mov
+*.mkv
+*.flac
+
+# Temporary
+tmp/
+temp/
+cache/
+*.tmp
+*.temp
+*.bak
+
+# Coverage reports
+coverage/
+.coverage
+htmlcov/
+.nyc_output/
+
+# Test outputs
+test-results/
+*.test
+
